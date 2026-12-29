@@ -1809,7 +1809,10 @@
                 smoothedStereoIntensity = Number(stereoSlider.value) || 0;
                 const tLoad = performance.now();
                 const loadDetail = {};
-                await loadPLYFromURL(job.url, job.filename, job.extrinsics, job.intrinsics, true, loadDetail, fastNeutral);
+                // job.url is generated server-side as a root-relative path; resolve it
+                // against the UI base so it works under a reverse-proxy path prefix.
+                const jobUrl = UI_BASE && job.url.startsWith(UI_BASE + '/') ? job.url : sharpUrl(job.url);
+                await loadPLYFromURL(jobUrl, job.filename, job.extrinsics, job.intrinsics, true, loadDetail, fastNeutral);
                 if(experimental && (!loadDetail.shared || !loadDetail.packed))throw Error("Experimental capture did not load packed shared geometry");
                 const tReady = performance.now();
                 // Loading resets the multipliers: reapply immediately, every frame.
